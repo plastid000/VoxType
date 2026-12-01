@@ -1,0 +1,238 @@
+<Window x:Class="VoxType.UI.SetupWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VoxType — Setup Wizard"
+        Width="660" Height="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF101412"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/VoxTypeTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="28,24,28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Setup Wizard" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock x:Name="StepSubtitle" Text="Step 1 of 6 — Welcome"
+                       FontSize="12" Foreground="{StaticResource TextFaint}" Margin="0,2,0,12"/>
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="Dot0" Width="9" Height="9" Margin="0,0,8,0" Fill="{StaticResource AccentEmerald}"/>
+                <Ellipse x:Name="Dot1" Width="9" Height="9" Margin="0,0,8,0" Fill="#FF343E38"/>
+                <Ellipse x:Name="Dot2" Width="9" Height="9" Margin="0,0,8,0" Fill="#FF343E38"/>
+                <Ellipse x:Name="Dot3" Width="9" Height="9" Margin="0,0,8,0" Fill="#FF343E38"/>
+                <Ellipse x:Name="Dot4" Width="9" Height="9" Margin="0,0,8,0" Fill="#FF343E38"/>
+                <Ellipse x:Name="Dot5" Width="9" Height="9" Fill="#FF343E38"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Step host -->
+        <Grid Grid.Row="1" Margin="0,18,0,0">
+
+            <!-- Step 1: Welcome -->
+            <StackPanel x:Name="StepWelcome">
+                <Border Width="72" Height="72" CornerRadius="18" Background="#1A36FF00"
+                        BorderBrush="#33242834" BorderThickness="1" HorizontalAlignment="Left">
+                    <TextBlock Text="V" FontSize="32" FontWeight="Bold" Foreground="{StaticResource AccentEmerald}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Welcome to VoxType" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimary}" Margin="0,16,0,0"/>
+                <TextBlock FontSize="13" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="VoxType turns your voice into text anywhere on Windows — offline Whisper for both Bengali and English, with an optional Gemini Hybrid path for Bengali. This wizard checks your system, models and microphone so your first dictation works instantly."/>
+                <TextBlock FontSize="12" Foreground="{StaticResource TextFaint}" Margin="0,14,0,0"
+                           Text="Takes about a minute. Everything can be changed later in Settings."/>
+            </StackPanel>
+
+            <!-- Step 2: System Check -->
+            <StackPanel x:Name="StepSystemCheck" Visibility="Collapsed">
+                <TextBlock Text="System Check" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                <Border Style="{StaticResource VoxCard}" Margin="0,12,0,0" Padding="18">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Operating System" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock x:Name="OsValue" FontSize="12" Foreground="{StaticResource TextPrimary}"
+                                       HorizontalAlignment="Right" Text="…"/>
+                        </Grid>
+                        <Grid Margin="0,12,0,0">
+                            <TextBlock Text=".NET Runtime" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock x:Name="NetValue" FontSize="12" Foreground="{StaticResource TextPrimary}"
+                                       HorizontalAlignment="Right" Text="…"/>
+                        </Grid>
+                        <Grid Margin="0,12,0,0">
+                            <TextBlock Text="Free Disk Space" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock x:Name="DiskValue" FontSize="12" Foreground="{StaticResource TextPrimary}"
+                                       HorizontalAlignment="Right" Text="…"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <!-- Step 3: Models -->
+            <StackPanel x:Name="StepModels" Visibility="Collapsed">
+                <TextBlock Text="Speech Models" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                <TextBlock Text="Offline recognition needs one ggml model per language. Existing models are detected automatically."
+                           FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+
+                <Border Style="{StaticResource VoxCard}" Padding="18" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="English — Whisper Medium English Q5_0" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock x:Name="EnModelStatus" FontSize="11" Foreground="{StaticResource AccentEmerald}" Margin="0,4,0,0" Text="Checking…"/>
+                        </StackPanel>
+                        <Button x:Name="EnDownloadBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                Content="Download" Click="EnDownload_Click" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource VoxCard}" Padding="18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Bengali — BengaliAI / Whisper Multilingual" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock x:Name="BnModelStatus" FontSize="11" Foreground="{StaticResource AccentEmerald}" Margin="0,4,0,0" Text="Checking…"/>
+                        </StackPanel>
+                        <Button x:Name="BnDownloadBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                Content="Download" Click="BnDownload_Click" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+            <!-- Step 4: AI & API Keys (Optional) -->
+            <StackPanel x:Name="StepApiKeys" Visibility="Collapsed">
+                <TextBlock Text="AI &amp; API Keys (Optional)" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                <TextBlock Text="Gemini Hybrid sends your audio to Gemini 2.5 Flash for extra accuracy. This step is fully optional — without keys VoxType runs 100% offline with the local Whisper models. Keys are encrypted with Windows DPAPI."
+                           FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+
+                <Border Style="{StaticResource VoxCard}" Padding="18" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Key 1 · Primary (English — used for both languages when Key 2 is empty)"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentEmerald}"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0">
+                                <PasswordBox x:Name="WizardKey1Box"/>
+                                <TextBox x:Name="WizardKey1Text" Visibility="Collapsed"/>
+                            </Grid>
+                            <Button x:Name="WizardKey1ShowBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                    Content="Show" Click="WizardKey1Show_Click" Margin="8,0,0,0" Width="64"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource VoxCard}" Padding="18" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Key 2 · Secondary (optional — dedicated Bangla key to double free-tier quota)"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentEmerald}"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0">
+                                <PasswordBox x:Name="WizardKey2Box"/>
+                                <TextBox x:Name="WizardKey2Text" Visibility="Collapsed"/>
+                            </Grid>
+                            <Button x:Name="WizardKey2ShowBtn" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                    Content="Show" Click="WizardKey2Show_Click" Margin="8,0,0,0" Width="64"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <Button x:Name="WizardKeySaveBtn" Style="{StaticResource PrimaryButton}"
+                            Content="Save &amp; Test Connection" Click="WizardKeySaveTest_Click" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="WizardKeyFeedback" FontSize="12" Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Step 5: Microphone -->
+            <StackPanel x:Name="StepMicrophone" Visibility="Collapsed">
+                <TextBlock Text="Microphone" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                <TextBlock Text="Pick the input device VoxType should record from, then run a live test."
+                           FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Refresh"
+                            Click="RefreshDevices_Click" Margin="8,0,0,0"/>
+                    <ComboBox x:Name="DeviceCombo" SelectionChanged="DeviceCombo_SelectionChanged"/>
+                </DockPanel>
+
+                <DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" x:Name="TestMicBtn" Style="{StaticResource PrimaryButton}"
+                            Content="Test Microphone" Click="TestMic_Click"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="MicStatusDot" Width="8" Height="8" Fill="{StaticResource TextFaint}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="MicStatusText" Text="Not testing" FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Style="{StaticResource VoxCard}" Padding="18" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Live Input Level" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                        <Border Height="10" CornerRadius="5" Background="#FF1A201D" Margin="0,8,0,0">
+                            <Border x:Name="LevelBar" HorizontalAlignment="Left" Width="0" CornerRadius="5"
+                                    Background="{StaticResource AccentEmerald}"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Step 6: Ready -->
+            <StackPanel x:Name="StepReady" Visibility="Collapsed">
+                <TextBlock Text="You're All Set" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                <TextBlock Text="Hold a shortcut, speak, release — your words appear wherever the caret is."
+                           FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                <Border Style="{StaticResource VoxCard}" Padding="18" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource StatusPill}" Margin="0,0,8,0"><TextBlock Text="Win" FontSize="11" Foreground="{StaticResource TextPrimary}"/></Border>
+                        <TextBlock Text="+" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="4,0"/>
+                        <Border Style="{StaticResource StatusPill}" Margin="8,0,0,0"><TextBlock Text="Right Alt" FontSize="11" Foreground="{StaticResource TextPrimary}"/></Border>
+                        <TextBlock Text="বাংলা dictation" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource VoxCard}" Padding="18">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource StatusPill}" Margin="0,0,8,0"><TextBlock Text="Win" FontSize="11" Foreground="{StaticResource TextPrimary}"/></Border>
+                        <TextBlock Text="+" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="4,0"/>
+                        <Border Style="{StaticResource StatusPill}" Margin="8,0,0,0"><TextBlock Text="Right Ctrl" FontSize="11" Foreground="{StaticResource TextPrimary}"/></Border>
+                        <TextBlock Text="English dictation" FontSize="12" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Button x:Name="SkipButton" Style="{StaticResource SecondaryButton}" Content="Skip"
+                    HorizontalAlignment="Left" Click="Skip_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BackButton" Style="{StaticResource SecondaryButton}" Content="Back"
+                        IsEnabled="False" Click="Back_Click" Margin="0,0,8,0"/>
+                <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Content="Next"
+                        Click="Next_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

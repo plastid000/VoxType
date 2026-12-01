@@ -3,16 +3,28 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>1.1.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- Keep the extracted design reference out of the build entirely -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);_design_ref\**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="_design_ref\**" />
+    <Content Remove="_design_ref\**" />
+    <Compile Remove="_design_ref\**" />
+    <Page Remove="_design_ref\**" />
+    <EmbeddedResource Remove="_design_ref\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
   </ItemGroup>
 
   <!-- WinForms implicit usings collide with WPF types; import them explicitly where needed -->

@@ -5,3 +5,4 @@ models_bin/
 *.bin
 gemini_key.txt
 *.user
+_design_ref/

@@ -1,0 +1,197 @@
+<UserControl x:Class="VoxType.UI.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28">
+            <TextBlock Text="Home" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Your voice-typing command center." Style="{StaticResource PageSubtitle}"/>
+
+            <!-- ══════════ Hero command card ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="300"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="HeroStatusDot" Width="10" Height="10" Fill="{StaticResource AccentEmerald}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="HeroStatusText" Text="Ready" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Live Dictation" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,10,0,4"/>
+                        <TextBlock Text="Speak now — the transcript is typed into your active window." FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+
+                        <UniformGrid x:Name="WaveformGrid" Rows="1" Columns="24" Height="58" Margin="0,16,0,16"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="DictateBtn" Style="{StaticResource PrimaryButton}" Content="Start Dictation"
+                                    Width="190" Click="Dictate_Click"/>
+                            <Button x:Name="TestMicBtn" Style="{StaticResource SecondaryButton}" Content="Test Mic"
+                                    Margin="10,0,0,0" Click="TestMic_Click"/>
+                            <ComboBox x:Name="LangCombo" Width="130" Margin="10,0,0,0">
+                                <ComboBoxItem Content="English (EN)" IsSelected="True"/>
+                                <ComboBoxItem Content="বাংলা (BN)"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Active Microphone" Style="{StaticResource CardHeader}"/>
+                        <ComboBox x:Name="MicCombo" SelectionChanged="MicCombo_SelectionChanged"/>
+
+                        <TextBlock Text="Bangla Engine" Style="{StaticResource CardHeader}" Margin="0,18,0,12"/>
+                        <ComboBox x:Name="EngineCombo" SelectionChanged="EngineCombo_SelectionChanged">
+                            <ComboBoxItem Content="Offline Local"/>
+                            <ComboBoxItem Content="Gemini Hybrid"/>
+                        </ComboBox>
+                        <TextBlock Text="Gemini Hybrid uses the online API when available and falls back to the local Bengali model."
+                                   FontSize="11" Foreground="{StaticResource TextFaint}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ══════════ Global shortcuts ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Global Shortcuts" Style="{StaticResource CardHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="বাংলা dictation" FontSize="13" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource KeycapBadge}" Margin="12,0,0,0"><TextBlock Text="Win"/></Border>
+                                <TextBlock Text="+" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="6,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource KeycapBadge}"><TextBlock Text="Right Alt"/></Border>
+                            </StackPanel>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Test Bengali" Margin="0,14,0,0"
+                                    Width="140" HorizontalAlignment="Left" Click="TestShortcutBn_Click"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="English dictation" FontSize="13" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource KeycapBadge}" Margin="12,0,0,0"><TextBlock Text="Win"/></Border>
+                                <TextBlock Text="+" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="6,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource KeycapBadge}"><TextBlock Text="Right Ctrl"/></Border>
+                            </StackPanel>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Test English" Margin="0,14,0,0"
+                                    Width="140" HorizontalAlignment="Left" Click="TestShortcutEn_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Usage summary strip ══════════ -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource VoxCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Total Transcriptions" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="TotalTranscriptions" Text="0" FontSize="26" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentEmerald}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource VoxCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Total Words Typed" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="TotalWords" Text="0" FontSize="26" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentCyan}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource VoxCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Active Engine" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="ActiveEngineValue" Text="Starting…" FontSize="26" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentAmber}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ══════════ Recent + Quick tools ══════════ -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource VoxCard}" Padding="20,18">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock Text="Recent Transcriptions" Style="{StaticResource CardHeader}" DockPanel.Dock="Left" Margin="0"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource SecondaryButton}" Content="All" Padding="12,5" Tag="All" Margin="0,0,6,0" Click="FilterTab_Click"/>
+                                <Button Style="{StaticResource SecondaryButton}" Content="বাংলা" Padding="12,5" Tag="BN" Margin="0,0,6,0" Click="FilterTab_Click"/>
+                                <Button Style="{StaticResource SecondaryButton}" Content="English" Padding="12,5" Tag="EN" Click="FilterTab_Click"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="RecentList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource BgElevatedAlt}" BorderBrush="{StaticResource BorderHairline}"
+                                                BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="44"
+                                                               Foreground="{StaticResource TextPrimary}" FontSize="13"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                        <Border Style="{StaticResource StatusPill}" Padding="8,2" Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding Language}" FontSize="10" Foreground="{StaticResource AccentCyan}"/>
+                                                        </Border>
+                                                        <Border Style="{StaticResource StatusPill}" Padding="8,2" Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding Engine}" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding CreatedAt, StringFormat={}{0:g}}" FontSize="10"
+                                                                   Foreground="{StaticResource TextFaint}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Copy" Padding="12,6"
+                                                        Tag="{Binding}" Click="CopyEntry_Click" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource VoxCard}" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Quick Tools" Style="{StaticResource CardHeader}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Voice Studio" Tag="VoiceStudio"
+                                Click="Goto_Click" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Microphone" Tag="Microphone"
+                                Click="Goto_Click" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Model Center" Tag="ModelCenter"
+                                Click="Goto_Click" Margin="0,0,0,10" HorizontalAlignment="Stretch"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Settings" Tag="Settings"
+                                Click="Goto_Click" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
