@@ -1,0 +1,195 @@
+<UserControl x:Class="VoxType.UI.Pages.LanguageAiPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="FlowBadge" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BgElevatedAlt}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BgHover}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5"/>
+        </Style>
+        <Style x:Key="FlowArrow" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,0"/>
+        </Style>
+        <Style x:Key="PresetChip" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BgElevatedAlt}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,32" MaxWidth="980">
+
+            <TextBlock Text="Language &amp; AI" FontSize="24" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock Text="Bilingual pipelines, hybrid routing and refinement prompts"
+                       FontSize="13" Foreground="{StaticResource TextFaint}" Margin="0,2,0,18"/>
+
+            <!-- ══════════ Processing pipelines ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Processing Pipelines" Style="{StaticResource CardHeader}"/>
+
+                    <TextBlock Text="Bengali" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentCyan}" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource FlowBadge}"><TextBlock Text="Audio"/></Border>
+                        <TextBlock Style="{StaticResource FlowArrow}" Text="→"/>
+                        <Border Style="{StaticResource FlowBadge}">
+                            <TextBlock Text="Gemini Hybrid / BengaliAI Local" Foreground="{StaticResource AccentCyan}"/>
+                        </Border>
+                        <TextBlock Style="{StaticResource FlowArrow}" Text="→"/>
+                        <Border Style="{StaticResource FlowBadge}"><TextBlock Text="Transcription"/></Border>
+                        <Border Style="{StaticResource StatusPill}" Margin="10,0,0,0">
+                            <TextBlock Text="Offline fallback" FontSize="10" Foreground="{StaticResource AccentAmber}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Text="English" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentEmerald}" Margin="0,18,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource FlowBadge}"><TextBlock Text="Audio"/></Border>
+                        <TextBlock Style="{StaticResource FlowArrow}" Text="→"/>
+                        <Border Style="{StaticResource FlowBadge}">
+                            <TextBlock Text="Gemini Hybrid / Whisper Local" Foreground="{StaticResource AccentEmerald}"/>
+                        </Border>
+                        <TextBlock Style="{StaticResource FlowArrow}" Text="→"/>
+                        <Border Style="{StaticResource FlowBadge}"><TextBlock Text="Transcription"/></Border>
+                        <Border Style="{StaticResource StatusPill}" Margin="10,0,0,0">
+                            <TextBlock Text="Offline fallback" FontSize="10" Foreground="{StaticResource AccentAmber}"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <!-- ══════════ Bengali speech mode ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Bengali Speech Mode" Style="{StaticResource CardHeader}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="ModeLocalBtn" Style="{StaticResource SecondaryButton}"
+                                Content="BengaliAI Local · 100% Offline" Click="ModeLocal_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="ModeGeminiBtn" Style="{StaticResource SecondaryButton}"
+                                Content="Gemini Hybrid · Gemini 2.5 Flash" Click="ModeGemini_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ModeHintText" FontSize="12" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ English speech mode ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="English Speech Mode" Style="{StaticResource CardHeader}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="ModeEnLocalBtn" Style="{StaticResource SecondaryButton}"
+                                Content="Whisper Local · 100% Offline" Click="ModeEnLocal_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="ModeEnGeminiBtn" Style="{StaticResource SecondaryButton}"
+                                Content="Gemini Hybrid · Gemini 2.5 Flash" Click="ModeEnGemini_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="EnModeHintText" FontSize="12" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Offline fallback ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <DockPanel>
+                    <CheckBox x:Name="OfflineFallbackToggle" DockPanel.Dock="Left" Style="{StaticResource ToggleSwitch}"
+                              Content="Automatic offline fallback" Checked="OfflineFallback_Changed"
+                              Unchecked="OfflineFallback_Changed"/>
+                    <TextBlock Text="Falls back to the local ggml model when the online path is unavailable."
+                               FontSize="10" Foreground="{StaticResource TextFaint}" VerticalAlignment="Center"
+                               Margin="50,0,0,0"/>
+                </DockPanel>
+            </Border>
+            <!-- ══════════ Gemini API keys ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Gemini API Keys" Style="{StaticResource CardHeader}"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Text="Keys are encrypted with DPAPI and never shown again after saving. Key 1 → English, Key 2 → Bengali. When only one key exists it is used for both languages."/>
+
+                    <!-- Key 1 -->
+                    <TextBlock Text="Key 1 · Primary (English)" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentEmerald}" Margin="0,16,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="ApiKeyBox" Width="430" Visibility="Collapsed"/>
+                        <PasswordBox x:Name="ApiKeyText" Width="430"
+                                     PasswordChanged="ApiKeyPassword_Changed"/>
+                        <Button x:Name="ShowHideBtn" Style="{StaticResource SecondaryButton}"
+                                Content="Show · Hide" Click="ToggleKeyVisibility_Click" Margin="8,0,0,0"/>
+                        <Button x:Name="SaveKeyBtn" Style="{StaticResource PrimaryButton}"
+                                Content="Save Key" Click="SaveKey_Click" Margin="8,0,0,0"/>
+                        <Button x:Name="TestConnBtn" Style="{StaticResource SecondaryButton}"
+                                Content="Test Connection" Click="TestConnection_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="KeyFeedback" FontSize="11" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+                    <!-- Key 2 -->
+                    <TextBlock Text="Key 2 · Secondary (Bengali) — Optional, double free-tier quota"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentCyan}" Margin="0,16,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="ApiKey2Box" Width="430" Visibility="Collapsed"/>
+                        <PasswordBox x:Name="ApiKey2Text" Width="430"
+                                     PasswordChanged="ApiKey2Password_Changed"/>
+                        <Button x:Name="ShowHideBtn2" Style="{StaticResource SecondaryButton}"
+                                Content="Show · Hide" Click="ToggleKey2Visibility_Click" Margin="8,0,0,0"/>
+                        <Button x:Name="SaveKey2Btn" Style="{StaticResource PrimaryButton}"
+                                Content="Save Key" Click="SaveKey2_Click" Margin="8,0,0,0"/>
+                        <Button x:Name="TestConn2Btn" Style="{StaticResource SecondaryButton}"
+                                Content="Test Connection" Click="TestConnection2_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Key2Feedback" FontSize="11" Foreground="{StaticResource TextMuted}"
+                               TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Refinement prompt ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Custom Refinement Prompt" Style="{StaticResource CardHeader}"/>
+                    <TextBlock Text="Built-in presets" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PresetBalanced" Style="{StaticResource PresetChip}" Content="Balanced Bilingual"
+                                Tag="Balanced Bilingual" Click="PresetChip_Click"/>
+                        <Button x:Name="PresetFormal" Style="{StaticResource PresetChip}" Content="Formal Bangla"
+                                Tag="Formal Bangla" Click="PresetChip_Click"/>
+                        <Button x:Name="PresetTechnical" Style="{StaticResource PresetChip}" Content="Technical &amp; Code"
+                                Tag="Technical &amp; Code" Click="PresetChip_Click"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Custom prompt (used for Bengali refinement)" FontSize="11"
+                               Foreground="{StaticResource TextMuted}" Margin="0,16,0,8"/>
+                    <TextBox x:Name="PromptBox" TextWrapping="Wrap" AcceptsReturn="True" Height="92"
+                             VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Content="Save Prompt" Click="SavePrompt_Click"/>
+                        <TextBlock x:Name="PromptFeedback" FontSize="12" Foreground="{StaticResource AccentEmerald}"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

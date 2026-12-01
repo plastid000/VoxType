@@ -1,0 +1,138 @@
+<UserControl x:Class="VoxType.UI.Pages.VoiceStudioPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28">
+            <TextBlock Text="Voice Studio" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Test dictation, tune the engine and watch live feedback." Style="{StaticResource PageSubtitle}"/>
+
+            <!-- ══════════ Transcript canvas (dark theme) ══════════ -->
+            <Border Style="{StaticResource VoxCard}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="YOU SAID" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentEmerald}"/>
+                            <Ellipse x:Name="StateDot" Width="8" Height="8" Fill="{StaticResource TextFaint}"
+                                     Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StudioStateText" Text="EMPTY" FontSize="12"
+                                       Foreground="{StaticResource TextMuted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="StudioTelemetry" Grid.Column="1" Text="EN • WHISPER LOCAL"
+                                   FontSize="12" Foreground="{StaticResource TextMuted}"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Border Background="{StaticResource BgElevatedAlt}" BorderBrush="{StaticResource BorderHairline}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="18" Margin="0,16,0,0" MinHeight="150">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="StudioTranscript" Text="Awaiting input…" FontSize="18"
+                                       Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock x:Name="StudioWordCount" Text="0 words" FontSize="12"
+                                       Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock x:Name="StudioDuration" Text="0.0 s" FontSize="12"
+                                       Foreground="{StaticResource TextMuted}" Margin="16,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Style="{StaticResource SecondaryButton}" Content="Copy" Click="StudioCopy_Click" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource SecondaryButton}" Content="Clear" Click="StudioClear_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Recording controls ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Recording Controls" Style="{StaticResource CardHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Language" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="StudioLangCombo" SelectionChanged="StudioLang_Changed">
+                                <ComboBoxItem Content="বাংলা (BN)"/>
+                                <ComboBoxItem Content="English (EN)" IsSelected="True"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Engine" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="StudioEngineCombo" SelectionChanged="StudioEngine_Changed"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Microphone" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="StudioMicCombo" SelectionChanged="StudioMic_Changed"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <UniformGrid x:Name="StudioWaveform" Rows="1" Columns="24" Height="56" Margin="0,18,0,14"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="StudioRecordBtn" Style="{StaticResource PrimaryButton}" Content="Start Recording"
+                                Width="200" Click="StudioRecord_Click"/>
+                        <TextBlock x:Name="StudioRecordStatus" Text="Ready" FontSize="12"
+                                   Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Previous tests ══════════ -->
+            <Border Style="{StaticResource VoxCard}" Padding="20,18">
+                <StackPanel>
+                    <TextBlock Text="Previous Tests" Style="{StaticResource CardHeader}"/>
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="StudioTests">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgElevatedAlt}" BorderBrush="{StaticResource BorderHairline}"
+                                            BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="44"
+                                                           Foreground="{StaticResource TextPrimary}" FontSize="13"/>
+                                                <TextBlock Text="{Binding Meta}" FontSize="10"
+                                                           Foreground="{StaticResource TextFaint}" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource SecondaryButton}" Content="Reload" Tag="{Binding}"
+                                                        Click="ReloadTest_Click" Margin="0,0,8,0"/>
+                                                <Button Style="{StaticResource SecondaryButton}" Content="Copy" Tag="{Binding}"
+                                                        Click="StudioTestCopy_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

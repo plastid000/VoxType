@@ -1,0 +1,162 @@
+<UserControl x:Class="VoxType.UI.Pages.ModelCenterPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="DetailLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,32" MaxWidth="980">
+
+            <TextBlock Text="Model Center" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock Text="Download, pause/resume and verify the English &amp; Bengali speech models"
+                       FontSize="13" Foreground="{StaticResource TextFaint}" Margin="0,2,0,18"/>
+
+            <!-- ══════════ Storage summary ══════════ -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource VoxCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Model Storage Used" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="StorageUsedText" Text="0 MB" FontSize="24" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentCyan}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource VoxCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Required" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="StorageRequiredText" Text="0 MB" FontSize="24" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentEmerald}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource VoxCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Available Disk" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        <TextBlock x:Name="StorageAvailableText" Text="—" FontSize="24" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentAmber}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource VoxCard}" Margin="0,0,0,16" Padding="16,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource SecondaryButton}" Content="Copy Path" Click="CopyPath_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="Open Folder" Click="OpenFolder_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ModelDirText" Text="—" FontSize="11" Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ══════════ English model card ══════════ -->
+            <Border x:Name="EnCard" Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Border Width="30" Height="30" CornerRadius="6" Background="{StaticResource BgElevatedAlt}">
+                                <TextBlock Text="EN" FontWeight="Bold" FontSize="12" Foreground="{StaticResource AccentEmerald}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="Whisper Medium English Q5_0" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock x:Name="EnSize" Text="—" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource StatusPill}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="EnStatus" Text="Missing" FontSize="11" Foreground="{StaticResource AccentAmber}"/>
+                        </Border>
+                    </DockPanel>
+
+                    <ProgressBar x:Name="EnProgress" Height="6" Margin="0,14,0,0" Maximum="100" Value="0"
+                                 Visibility="Collapsed" Background="{StaticResource BgHover}"
+                                 Foreground="{StaticResource AccentCyan}"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="EnDownloadBtn" Style="{StaticResource PrimaryButton}" Content="Download"
+                                Tag="English" Click="Download_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="EnPauseBtn" Style="{StaticResource SecondaryButton}" Content="Pause"
+                                Tag="English" Click="Pause_Click" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <Button x:Name="EnCancelBtn" Style="{StaticResource SecondaryButton}" Content="Cancel"
+                                Tag="English" Click="Cancel_Click" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <Button x:Name="EnRetryBtn" Style="{StaticResource SecondaryButton}" Content="Retry"
+                                Tag="English" Click="Retry_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="EnVerifyBtn" Style="{StaticResource SecondaryButton}" Content="Verify SHA-256"
+                                Tag="English" Click="Verify_Click"/>
+                        <Button x:Name="EnDetailsBtn" Style="{StaticResource SecondaryButton}" Content="Details ▸"
+                                Tag="EnDetails" Click="Details_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="EnDetails" Visibility="Collapsed" Margin="0,12,0,0">
+                        <TextBlock x:Name="EnFileText" Style="{StaticResource DetailLabel}"/>
+                        <TextBlock x:Name="EnUrlText" Style="{StaticResource DetailLabel}" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="EnShaText" Style="{StaticResource DetailLabel}" Margin="0,4,0,0"
+                                   FontFamily="Consolas"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Bengali model card ══════════ -->
+            <Border x:Name="BnCard" Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Border Width="30" Height="30" CornerRadius="6" Background="{StaticResource BgElevatedAlt}">
+                                <TextBlock Text="BN" FontWeight="Bold" FontSize="12" Foreground="{StaticResource AccentCyan}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="BengaliAI / Whisper Multilingual" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock x:Name="BnSize" Text="—" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource StatusPill}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="BnStatus" Text="Missing" FontSize="11" Foreground="{StaticResource AccentAmber}"/>
+                        </Border>
+                    </DockPanel>
+
+                    <ProgressBar x:Name="BnProgress" Height="6" Margin="0,14,0,0" Maximum="100" Value="0"
+                                 Visibility="Collapsed" Background="{StaticResource BgHover}"
+                                 Foreground="{StaticResource AccentCyan}"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="BnDownloadBtn" Style="{StaticResource PrimaryButton}" Content="Download"
+                                Tag="Bengali" Click="Download_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="BnPauseBtn" Style="{StaticResource SecondaryButton}" Content="Pause"
+                                Tag="Bengali" Click="Pause_Click" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <Button x:Name="BnCancelBtn" Style="{StaticResource SecondaryButton}" Content="Cancel"
+                                Tag="Bengali" Click="Cancel_Click" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <Button x:Name="BnRetryBtn" Style="{StaticResource SecondaryButton}" Content="Retry"
+                                Tag="Bengali" Click="Retry_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="BnVerifyBtn" Style="{StaticResource SecondaryButton}" Content="Verify SHA-256"
+                                Tag="Bengali" Click="Verify_Click"/>
+                        <Button x:Name="BnDetailsBtn" Style="{StaticResource SecondaryButton}" Content="Details ▸"
+                                Tag="BnDetails" Click="Details_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="BnDetails" Visibility="Collapsed" Margin="0,12,0,0">
+                        <TextBlock x:Name="BnFileText" Style="{StaticResource DetailLabel}"/>
+                        <TextBlock x:Name="BnUrlText" Style="{StaticResource DetailLabel}" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="BnShaText" Style="{StaticResource DetailLabel}" Margin="0,4,0,0"
+                                   FontFamily="Consolas"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

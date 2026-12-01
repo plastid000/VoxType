@@ -1,0 +1,108 @@
+<Window x:Class="VoxType.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VoxType Dashboard"
+        Width="1180" Height="740"
+        MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvas}"
+        FontFamily="{StaticResource VxPrimaryFont}"
+        FontSize="14"
+        Foreground="{StaticResource TextPrimary}"
+        Closing="MainWindow_Closing">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════════════ Sidebar ═══════════════════════ -->
+        <Border Grid.Column="0" Background="{StaticResource BgCanvas}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Brand -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,20,20,20">
+                    <Border Width="32" Height="32" CornerRadius="6" Background="{StaticResource VxAccentBrush}">
+                        <TextBlock Text="VT" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BgCanvas}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="VoxType" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="Voice Typing" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Quiet bottom footer (no card box) -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="12,8,12,12">
+                    <Border BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0" Margin="0,0,0,8"/>
+                    <DockPanel Margin="12,0,0,0">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="{StaticResource AccentEmerald}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Ready" Margin="8,0,0,0" FontSize="12" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="·" FontSize="12" Foreground="{StaticResource TextFaint}"
+                                       VerticalAlignment="Center" Margin="6,0"/>
+                            <TextBlock Text="Offline Ready" FontSize="11"
+                                       Foreground="{StaticResource AccentEmerald}" FontWeight="Medium" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="v1.1.0  •  Win+RAlt (BN) / Win+RCtrl (EN)"
+                               FontSize="10" Foreground="{StaticResource TextFaint}" Margin="24,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <!-- 8-page navigation -->
+                <StackPanel Margin="12,0,12,0">
+                    <RadioButton x:Name="NavHome" GroupName="Nav" Tag="Home" IsChecked="True"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Home"/>
+                    <RadioButton x:Name="NavVoiceStudio" GroupName="Nav" Tag="VoiceStudio"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Voice Studio"/>
+                    <RadioButton x:Name="NavLanguageAI" GroupName="Nav" Tag="LanguageAI"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Language &amp; AI"/>
+                    <RadioButton x:Name="NavMicrophone" GroupName="Nav" Tag="Microphone"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Microphone"/>
+                    <RadioButton x:Name="NavModelCenter" GroupName="Nav" Tag="ModelCenter"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Model Center"/>
+                    <RadioButton x:Name="NavHistory" GroupName="Nav" Tag="History"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="History"/>
+                    <RadioButton x:Name="NavSettings" GroupName="Nav" Tag="Settings"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="Settings"/>
+                    <RadioButton x:Name="NavAbout" GroupName="Nav" Tag="About"
+                                 Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" Content="About"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <!-- ═══════════════════════ Content ═══════════════════════ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top header bar -->
+            <Border Grid.Row="0" Background="{StaticResource BgCanvas}"
+                    BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1"
+                    Padding="28,16,28,16">
+                <DockPanel>
+                    <TextBlock x:Name="PageTitle" DockPanel.Dock="Left" Text="Home" FontSize="20" FontWeight="SemiBold"
+                               FontFamily="{StaticResource VxDisplayFont}"
+                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- Active engine status pill -->
+                        <Border Style="{StaticResource StatusPill}" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="EngineStatusDot" Width="8" Height="8"
+                                         Fill="{StaticResource AccentAmber}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="EngineStatusText" Text="Starting…" Margin="8,0,0,0" FontSize="12"
+                                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Active page host -->
+            <ContentControl x:Name="PageHost" Grid.Row="1"/>
+        </Grid>
+    </Grid>
+</Window>

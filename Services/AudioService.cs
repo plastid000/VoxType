@@ -38,6 +38,9 @@ public class AudioService : IDisposable
     public event Action<string>? StatusChanged;
     public event Action<string>? ErrorOccurred;
 
+    /// <summary>Live input level (RMS-normalized peak 0.0–1.0) raised for every capture buffer.</summary>
+    public event Action<float>? AudioLevelChanged;
+
     /// <summary>
     /// Opens the mic and starts appending every sample to the buffer.
     /// The previous buffer contents (if any) are discarded.
@@ -51,11 +54,29 @@ public class AudioService : IDisposable
             _samples.Clear();
         }
 
+        // Use the microphone selected in the dashboard (0-based index into
+        // WaveIn.DeviceCount). Out-of-range values fall back to the default
+        // capture device so dictation never dies because of a stale setting.
+        int deviceIndex;
+        try
+        {
+            deviceIndex = SettingsService.Instance.SelectedMicDeviceIndex;
+        }
+        catch
+        {
+            deviceIndex = -1;
+        }
+
+        bool useSelected = deviceIndex >= 0 && deviceIndex < WaveIn.DeviceCount;
         _waveIn = new WaveIn
         {
             WaveFormat = new WaveFormat(SampleRate, BitsPerSample, ChannelCount),
             BufferMilliseconds = 50
         };
+        if (useSelected)
+        {
+            _waveIn.DeviceNumber = deviceIndex;
+        }
 
         _waveIn.DataAvailable += OnDataAvailable;
         _waveIn.RecordingStopped += OnRecordingStopped;
@@ -176,13 +197,21 @@ public class AudioService : IDisposable
 
             // Append every sample - no VAD, no trimming. The 60 s safety cap
             // prevents a stuck key from filling memory.
+            float peak = 0f;
             lock (_bufferLock)
             {
                 for (int i = 0; i < sampleCount && _samples.Count < MaxSamples; i++)
                 {
-                    _samples.Add(BitConverter.ToInt16(e.Buffer, i * bytesPerSample) / 32768.0f);
+                    float sample = BitConverter.ToInt16(e.Buffer, i * bytesPerSample) / 32768.0f;
+                    _samples.Add(sample);
+                    float abs = sample < 0f ? -sample : sample;
+                    if (abs > peak) peak = abs;
                 }
             }
+
+            // Live level (0..1) so the Dashboard, Voice Studio, 24-segment
+            // Microphone meter and Floating Pill can render real-time meters.
+            if (peak > 0f) AudioLevelChanged?.Invoke(peak < 1f ? peak : 1f);
         }
         catch (Exception ex)
         {

@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows;
 using System.Windows.Forms;
+using VoxType.Models;
 using VoxType.Services;
 using VoxType.UI;
 
@@ -23,10 +24,42 @@ public partial class App : System.Windows.Application
     private WhisperService? _whisperService;
     private GeminiTranscriptionService? _geminiService;
     private TextInjectionService? _textInjectionService;
+    private ModelManagerService? _modelManagerService;
+    private MainWindow? _dashboardWindow;
+    private HistoryService _historyService = new();
 
     private VoxLanguage _activeLanguage = VoxLanguage.EN;
-    private bool _isPillVisible = true;
+    public VoxLanguage ActiveLanguage => _activeLanguage;
+    public bool WhisperReady => _serviceReady;
+
+    /// <summary>Shared audio capture service (live levels, Start/Stop).</summary>
+    public AudioService? AudioService => _audioService;
+
+    /// <summary>SQLite history service.</summary>
+    public HistoryService HistoryService => _historyService;
+
+    /// <summary>Local Whisper engine (null until async init completes).</summary>
+    public WhisperService? WhisperService => _whisperService;
+
+    /// <summary>Gemini hybrid transcription service.</summary>
+    public GeminiTranscriptionService? GeminiService => _geminiService;
+
+    /// <summary>Model download / SHA-256 manager (English + Bengali).</summary>
+    public ModelManagerService? ModelManagerService => _modelManagerService;
+
+    /// <summary>True while a capture session is actively recording.</summary>
+    public bool IsRecording => _audioService?.IsRecording == true;
+
+    // The pill is session-scoped: hidden while Idle, shown when a PTT/manual
+    // session starts, and hidden again when StopSessionAsync finishes.
+    private bool _isPillVisible = false;
     private volatile bool _serviceReady = false;
+
+    // Set by explicit exit paths (tray "Exit", closing the dashboard with
+    // "keep running in tray" disabled) so window Closing handlers do not
+    // cancel the close on the way out.
+    private volatile bool _isExiting = false;
+    public bool IsExiting => _isExiting;
 
     // True from the moment a PTT/manual stop begins until its finally block
     // has posted the final "Idle". Used to swallow stale "Idle" events from
@@ -34,14 +67,38 @@ public partial class App : System.Windows.Application
     // NAudio flush timeout) while Whisper is still transcribing/pasting.
     private volatile bool _isSessionProcessing = false;
 
+    // One-shot guard: the GitHub update check runs once per process, on the
+    // first dashboard load - re-showing the window from the tray must not
+    // re-query the releases API.
+    private bool _updateCheckStarted;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        // Tray-based app: no main window is shown by default.
+        // Dashboard-first app: the 7-page dashboard is shown immediately; the
+        // floating pill stays hidden while Idle (it is session-scoped).
         InitializeTrayIcon();
+        SettingsService.Instance.Initialize(); // Load settings from JSON
+        _historyService.Initialize(); // Initialize SQLite history database
         InitializeServices();
         InitializeFloatingPill();
+
+        // Show the dashboard right away so the user sees it immediately.
+        ShowDashboardWindow();
+
+        // First-run onboarding: show the 5-step Setup Wizard over the
+        // dashboard and mark onboarding complete once it finishes or is
+        // skipped.
+        if (!SettingsService.Instance.FirstRunCompleted)
+        {
+            var wizard = new SetupWizardWindow
+            {
+                Owner = _dashboardWindow
+            };
+            wizard.ShowDialog();
+            SettingsService.Instance.FirstRunCompleted = true;
+        }
 
         // Start the whisper consumer and preload the default (EN) model
         // asynchronously so startup stays snappy.
@@ -83,6 +140,8 @@ public partial class App : System.Windows.Application
         };
 
         _contextMenu = new ContextMenuStrip();
+        _contextMenu.Items.Add("Open Dashboard", null, OnOpenDashboard);
+        _contextMenu.Items.Add(new ToolStripSeparator());
         _contextMenu.Items.Add("Show Pill", null, OnShowPill);
         _contextMenu.Items.Add("Hide Pill", null, OnHidePill);
         _contextMenu.Items.Add(new ToolStripSeparator());
@@ -104,6 +163,7 @@ public partial class App : System.Windows.Application
         // key is found; TranscribeAsync also returns null offline/on error, so
         // the local Whisper path is always the safety net.
         _geminiService = new GeminiTranscriptionService();
+        _modelManagerService = new ModelManagerService();
     }
 
     private void InitializeFloatingPill()
@@ -136,7 +196,8 @@ public partial class App : System.Windows.Application
             _isPillVisible = false;
         };
 
-        _floatingPill.Show();
+        // Intentionally NOT shown at startup: the pill appears when a session
+        // starts (PTT / manual Start) and is hidden when the session ends.
     }
 
     /// <summary>
@@ -183,11 +244,15 @@ public partial class App : System.Windows.Application
 
         // In parallel: load the requested model in the background when the
         // active model differs. StopSessionAsync awaits it before use.
-        // BN hybrid mode: when a Gemini key IS configured, skip the local BN
-        // preload - the online path handles transcription and the ggml-bn
-        // model stays out of RAM. StopSessionAsync loads it on demand only if
-        // Gemini fails (offline / no key / API error).
-        bool useLocalModel = lang != VoxLanguage.BN || _geminiService?.IsConfigured != true;
+        // Hybrid mode (both languages): when a Gemini key IS configured and
+        // the language's hybrid switch is ON, skip the local model preload -
+        // the online path handles transcription and the ggml model stays out
+        // of RAM. The local model is loaded on demand only if Gemini fails
+        // (offline / no key / API error).
+        bool hybridEnabled = lang == VoxLanguage.BN
+            ? SettingsService.Instance.UseGeminiForBangla
+            : SettingsService.Instance.UseGeminiForEnglish;
+        bool useLocalModel = !hybridEnabled || _geminiService?.IsConfigured != true;
         if (useLocalModel && _whisperService is { } ws && _serviceReady && ws.LoadedLanguage != lang)
         {
             _ = ws.PrepareModelAsync(lang);
@@ -231,27 +296,47 @@ public partial class App : System.Windows.Application
 
             WhisperService? ws = _whisperService;
             string? text = null;
+            bool usedGemini = false;
 
-            // BN hybrid mode: try the online Gemini API FIRST. It returns
-            // null when no key is configured, the machine is offline, or the
-            // request fails/times out - that null is the fallback signal.
-            // EN stays 100% offline/local.
-            if (lang == VoxLanguage.BN && _geminiService is { } gemini && gemini.IsConfigured)
+            // Hybrid mode: try the online Gemini API FIRST (both languages).
+            // The routed key is used (Key 1 → EN, Key 2 → BN; a single key
+            // serves both). TranscribeAsync returns null only when no key is
+            // configured, the machine is offline, or the request fails/times
+            // out - that null is the fallback signal (logged to
+            // %AppData%\VoxType\gemini_debug.log).
+            bool hybridEnabled = lang == VoxLanguage.BN
+                ? SettingsService.Instance.UseGeminiForBangla
+                : SettingsService.Instance.UseGeminiForEnglish;
+            string? routedKey = SettingsService.Instance.GetRoutedApiKey(lang);
+            bool geminiRequested = hybridEnabled && !string.IsNullOrWhiteSpace(routedKey);
+
+            if (geminiRequested && _geminiService is { } gemini)
             {
-                text = await gemini.TranscribeAsync(audio);
+                text = await gemini.TranscribeAsync(audio, lang);
                 if (!string.IsNullOrWhiteSpace(text))
                 {
-                    System.Diagnostics.Debug.WriteLine("[VoxType] BN transcribed online via Gemini.");
+                    usedGemini = true;
+                    System.Diagnostics.Debug.WriteLine($"[VoxType] {lang} transcribed online via Gemini.");
                 }
                 else
                 {
-                    text = null; // offline / no key / API error -> local Whisper
+                    text = null; // Gemini failed -> fallback decision below
                 }
             }
 
             // Local Whisper path: always for EN, automatic fallback for BN.
             if (text == null)
             {
+                // Gemini was the requested engine but the API call failed:
+                // fall back to Whisper only when AutoOfflineFallback is on,
+                // otherwise surface the failure instead of transcribing
+                // locally without the user asking for it.
+                if (geminiRequested && !usedGemini && !SettingsService.Instance.AutoOfflineFallback)
+                {
+                    ShowGeminiError(lang);
+                    return;
+                }
+
                 // Service not ready -> Idle (via finally).
                 if (ws is null || !_serviceReady) return;
 
@@ -283,6 +368,21 @@ public partial class App : System.Windows.Application
                 if (await _textInjectionService!.InjectTextAsync(text!))
                 {
                     System.Diagnostics.Debug.WriteLine($"[VoxType] Injected: \"{text}\"");
+                    // Save to history
+                    try
+                    {
+                        string engine = usedGemini ? "Gemini" : "Whisper";
+                        _historyService.Initialize();
+                        // Honor the "Save transcription history locally" privacy toggle.
+        if (SettingsService.Instance.SaveHistoryLocally)
+        {
+            _historyService.AddEntry(text!, lang == VoxLanguage.BN ? "BN" : "EN", engine);
+        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[VoxType] Failed to save history: {ex.Message}");
+                    }
                 }
             }
             else if (ws is not null && ws.GetModelError(lang) is { } error)
@@ -302,6 +402,23 @@ public partial class App : System.Windows.Application
             // "Idle" from the audio layer is still swallowed.
             SetPillStatus("Idle");
             _isSessionProcessing = false;
+
+            // Session fully done (injected, cancelled, or empty) -> hide the
+            // pill again. Marshaled to the pill's dispatcher the same way
+            // SetPillStatus updates it (a shutting-down dispatcher just drops
+            // the queued work).
+            _isPillVisible = false;
+            if (_floatingPill is { } pill)
+            {
+                try
+                {
+                    _ = pill.Dispatcher.InvokeAsync(pill.Hide);
+                }
+                catch
+                {
+                    // Dispatcher may be shutting down; ignore.
+                }
+            }
         }
     }
 
@@ -373,6 +490,28 @@ public partial class App : System.Windows.Application
     /// wording is only used for FileNotFoundException; any other failure
     /// shows the real error (title "VoxType - Error" + actual message).
     /// </summary>
+    /// <summary>
+    /// Surfaced when the Gemini API (the requested engine) fails and the user
+    /// has disabled the automatic offline fallback. Logs to the debug log and
+    /// shows a tray balloon; the pill returns to Idle via the caller's finally.
+    /// </summary>
+    private void ShowGeminiError(VoxLanguage lang)
+    {
+        string label = LanguageToString(lang);
+        string message = "Gemini API request failed. Automatic offline fallback is disabled - " +
+                         "check %AppData%\\VoxType\\gemini_debug.log for the exact error.";
+        System.Diagnostics.Debug.WriteLine($"[VoxType] {message}");
+        try
+        {
+            _notifyIcon?.ShowBalloonTip(6000, $"VoxType - Gemini {label} error", message, ToolTipIcon.Error);
+        }
+        catch
+        {
+            // Ignore balloon failures.
+        }
+        SetPillStatus("Error");
+    }
+
     private void ShowModelError(VoxLanguage lang, Exception error)
     {
         string label = LanguageToString(lang);
@@ -394,6 +533,130 @@ public partial class App : System.Windows.Application
 
     private static string LanguageToString(VoxLanguage lang) => lang == VoxLanguage.BN ? "BN" : "EN";
 
+    public void TogglePill()
+    {
+        if (_floatingPill is null) return;
+        if (_isPillVisible)
+        {
+            _floatingPill.Hide();
+            _isPillVisible = false;
+        }
+        else
+        {
+            _floatingPill.Show();
+            _isPillVisible = true;
+        }
+    }
+
+    /// <summary>
+    /// Starts or stops a live dictation session from the dashboard (Home hero
+    /// card / shortcut tests). Mirrors the pill Start-Stop path: records while
+    /// running, then transcribes, injects and saves history on stop.
+    /// </summary>
+    public void ToggleDashboardDictation(string language)
+    {
+        VoxLanguage lang = string.Equals(language?.Trim(), "BN", StringComparison.OrdinalIgnoreCase)
+            ? VoxLanguage.BN
+            : VoxLanguage.EN;
+
+        if (_audioService?.IsRecording == true)
+        {
+            _ = StopSessionAsync(lang);
+        }
+        else
+        {
+            StartSession(lang);
+        }
+    }
+
+    /// <summary>
+    /// Transcribes a captured buffer WITHOUT injecting text (Voice Studio).
+    /// Returns the text, the engine that produced it, the audio duration and
+    /// any error. The caller's engine choice is passed in: when
+    /// <paramref name="useGemini"/> is true the online Gemini path is tried
+    /// first and the local Whisper model is the automatic fallback; when it is
+    /// false the buffer goes straight to local Whisper.
+    /// </summary>
+    public async Task<TranscriptionResult> TranscribeBufferAsync(
+        float[] audio, VoxLanguage language, bool useGemini)
+    {
+        double durationSec = audio.Length / 16000.0;
+
+        if (audio.Length == 0)
+        {
+            return new TranscriptionResult(string.Empty, "None", 0, "No audio captured.");
+        }
+
+        string? text = null;
+        string engine = "Whisper";
+
+        try
+        {
+            // Hybrid mode (both languages): try the online Gemini API FIRST
+            // (null = fallback signal). The caller's engine choice (the Voice
+            // Studio Engine dropdown) now decides for BOTH languages, so
+            // English can run Gemini-first or be forced onto local Whisper.
+            // BN keeps the app-wide Bangla hybrid switch as an extra gate.
+            // The routed key is used: Key 1 → EN, Key 2 → BN, and a single key
+            // serves both languages.
+            bool hybridEnabled = language == VoxLanguage.BN
+                ? (useGemini && SettingsService.Instance.UseGeminiForBangla)
+                : useGemini;
+            string? routedKey = SettingsService.Instance.GetRoutedApiKey(language);
+            bool geminiRequested = hybridEnabled && !string.IsNullOrWhiteSpace(routedKey);
+
+            if (geminiRequested && _geminiService is { } gemini)
+            {
+                text = await gemini.TranscribeAsync(audio, language);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    engine = "Gemini";
+                }
+                else
+                {
+                    text = null; // Gemini failed -> fallback decision below
+                }
+            }
+
+            // Local Whisper path: always for EN, automatic fallback for BN.
+            if (text == null)
+            {
+                // Gemini was the requested engine but the API call failed:
+                // only fall back to Whisper when AutoOfflineFallback is on.
+                if (geminiRequested && engine != "Gemini" && !SettingsService.Instance.AutoOfflineFallback)
+                {
+                    return new TranscriptionResult(string.Empty, "Gemini", durationSec,
+                        "Gemini API request failed and automatic offline fallback is disabled. " +
+                        "See %AppData%\\VoxType\\gemini_debug.log for details.");
+                }
+
+                WhisperService? ws = _whisperService;
+                if (ws is null || !_serviceReady)
+                {
+                    return new TranscriptionResult(string.Empty, engine, durationSec,
+                        "Local model engine is still starting.");
+                }
+
+                bool ok = await ws.PrepareModelAsync(language);
+                if (!ok)
+                {
+                    Exception? error = ws.GetModelError(language)
+                        ?? new InvalidOperationException("Unknown model error.");
+                    return new TranscriptionResult(string.Empty, engine, durationSec, error.Message);
+                }
+
+                text = await ws.TranscribeAsync(audio, language);
+            }
+
+            return new TranscriptionResult(text ?? string.Empty, engine, durationSec, null);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[VoxType] Studio transcription failed: {ex.Message}");
+            return new TranscriptionResult(string.Empty, engine, durationSec, ex.Message);
+        }
+    }
+
     private void OnShowPill(object? sender, EventArgs e)
     {
         _floatingPill?.Show();
@@ -410,6 +673,14 @@ public partial class App : System.Windows.Application
     {
         if (e.Button == MouseButtons.Left)
         {
+            // Double-click to open dashboard
+            if (e.Clicks == 2)
+            {
+                OnOpenDashboard(sender, e);
+                return;
+            }
+
+            // Single-click: toggle pill
             if (_isPillVisible)
             {
                 _floatingPill?.Hide();
@@ -423,8 +694,52 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private void OnOpenDashboard(object? sender, EventArgs e)
+    {
+        ShowDashboardWindow();
+    }
+
+    private void ShowDashboardWindow()
+    {
+        if (_dashboardWindow is null)
+        {
+            _dashboardWindow = new MainWindow();
+            _dashboardWindow.Closed += (s, args) => _dashboardWindow = null;
+
+            // Startup auto-check: once the dashboard is visible, look for a
+            // newer GitHub release in the background. Fully async and silent on
+            // failure - it never blocks startup and only speaks up (via the
+            // themed dialog) when an update actually exists.
+            _dashboardWindow.Loaded += OnDashboardLoadedForUpdateCheck;
+        }
+        _dashboardWindow.Show();
+        _dashboardWindow.Activate();
+    }
+
+    private async void OnDashboardLoadedForUpdateCheck(object sender, RoutedEventArgs e)
+    {
+        if (_updateCheckStarted) return;
+        _updateCheckStarted = true;
+        if (sender is Window w) w.Loaded -= OnDashboardLoadedForUpdateCheck;
+
+        await UpdatePrompt.RunForStartup(sender as Window);
+    }
+
     private void OnExit(object? sender, EventArgs e)
     {
+        // Mark the exit FIRST so the dashboard's Closing handler (which hides
+        // to the tray by default) does not cancel the shutdown.
+        BeginExit();
+    }
+
+    /// <summary>
+    /// Marks the app as exiting and shuts it down, tearing down hidden
+    /// windows, services and the tray icon. Called by the tray "Exit" menu
+    /// item and by the dashboard when "keep running in tray" is disabled.
+    /// </summary>
+    public void BeginExit()
+    {
+        _isExiting = true;
         Shutdown();
     }
 
@@ -436,6 +751,8 @@ public partial class App : System.Windows.Application
         _audioService?.Dispose();
         _whisperService?.Dispose();
         _geminiService?.Dispose();
+        _modelManagerService?.Dispose();
+        _historyService.Dispose();
 
         _notifyIcon?.Dispose();
         _contextMenu?.Dispose();

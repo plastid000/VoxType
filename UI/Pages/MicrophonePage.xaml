@@ -1,0 +1,136 @@
+<UserControl x:Class="VoxType.UI.Pages.MicrophonePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="SpecLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+        </Style>
+        <Style x:Key="SpecValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,32" MaxWidth="980">
+
+            <TextBlock Text="Microphone" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+            <TextBlock Text="Input device selection and a live 24-segment input level meter"
+                       FontSize="13" Foreground="{StaticResource TextFaint}" Margin="0,2,0,18"/>
+
+            <!-- ══════════ Input device ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <TextBlock Text="Input Device" Style="{StaticResource CardHeader}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="MicCombo" Grid.Column="0" SelectionChanged="MicCombo_SelectionChanged"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Refresh Devices"
+                                Click="RefreshDevices_Click" Margin="8,0,0,0"/>
+                        <Border Grid.Column="2" Style="{StaticResource StatusPill}" Margin="12,0,0,0">
+                            <TextBlock x:Name="DeviceStatusText" Text="Detected" FontSize="11"
+                                       Foreground="{StaticResource AccentEmerald}"/>
+                        </Border>
+                    </Grid>
+
+                    <Border x:Name="NoMicBanner" Visibility="Collapsed" Margin="0,14,0,0"
+                            Background="#2A1A1D" BorderBrush="#3E282C" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                        <TextBlock Text="No microphone detected. Connect a device, check Windows privacy settings, then refresh."
+                                   Foreground="{StaticResource AccentCrimson}" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Live audio test ══════════ -->
+            <Border Style="{StaticResource VoxCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Live Audio Test" Style="{StaticResource CardHeader}" Margin="0"/>
+                        <Ellipse x:Name="MicStateDot" Width="8" Height="8" Fill="{StaticResource TextFaint}" Margin="12,2,0,0"/>
+                        <TextBlock x:Name="MicStateText" Text="Not testing" FontSize="12" Margin="8,0,0,0"
+                                   Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- 24-segment meter -->
+                    <UniformGrid x:Name="MicMeterGrid" Rows="1" Columns="24" Height="22" Margin="0,14,0,0"/>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Quiet" FontSize="10" Foreground="{StaticResource AccentEmerald}"/>
+                        <TextBlock Grid.Column="1" Text="Peak" FontSize="10" Foreground="{StaticResource AccentCrimson}"/>
+                    </Grid>
+
+                    <UniformGrid x:Name="MicWaveform" Rows="1" Columns="24" Height="34" Margin="0,10,0,0"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="MicTestBtn" Style="{StaticResource PrimaryButton}" Content="Start Live Test"
+                                Click="MicTestBtn_Click" Width="170"/>
+                        <TextBlock x:Name="MicTestStatus" Text="Ready" FontSize="12" Foreground="{StaticResource TextMuted}"
+                                   VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ══════════ Info + Help ══════════ -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource VoxCard}" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Technical Capture Specs" Style="{StaticResource CardHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource SpecLabel}" Text="Sample rate"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource SpecValue}" Text="16 kHz"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource SpecLabel}" Text="Channels" Margin="0,10,0,0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource SpecValue}" Text="Mono" Margin="0,10,0,0"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource SpecLabel}" Text="Format" Margin="0,10,0,0"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource SpecValue}" Text="16-bit PCM WAV" Margin="0,10,0,0"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource SpecLabel}" Text="Device" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="SpecDevice" Grid.Row="3" Grid.Column="1" Style="{StaticResource SpecValue}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource SpecLabel}" Text="Status" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="SpecStatus" Grid.Row="4" Grid.Column="1" Style="{StaticResource SpecValue}" Margin="0,10,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource VoxCard}" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Microphone Help" Style="{StaticResource CardHeader}"/>
+                        <TextBlock Style="{StaticResource SpecLabel}" Text="•  Windows Settings → Privacy → Microphone must allow desktop apps."
+                                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Style="{StaticResource SpecLabel}" Text="•  Set the input device in Windows Sound settings and raise the input volume."
+                                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Style="{StaticResource SpecLabel}" Text="•  If another app holds exclusive mode, VoxType cannot capture. Close that app."
+                                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Style="{StaticResource SpecLabel}" Text="•  Speak 15–20 cm away and avoid background noise for the cleanest transcript."
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

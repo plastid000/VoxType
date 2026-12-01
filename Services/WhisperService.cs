@@ -350,6 +350,17 @@ public class WhisperService : IDisposable
 
             // Use the inference token (cancelled on language switch/stop) so a
             // switch aborts this work immediately and frees the model lock.
+            // Resolve the prompt for this language: a custom prompt saved in
+            // the dashboard (SettingsService) wins, otherwise the built-in
+            // default is used.
+            string prompt = language == VoxLanguage.BN
+                ? (!string.IsNullOrWhiteSpace(SettingsService.Instance.BengaliPrompt)
+                    ? SettingsService.Instance.BengaliPrompt
+                    : BengaliPrompt)
+                : (!string.IsNullOrWhiteSpace(SettingsService.Instance.EnglishPrompt)
+                    ? SettingsService.Instance.EnglishPrompt
+                    : EnglishPrompt);
+
             var token = _inferenceCts.Token;
             var sb = new StringBuilder();
             await foreach (var segment in processor.ProcessAsync(samples, token))
