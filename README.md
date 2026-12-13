@@ -228,7 +228,7 @@ VoxType also contacts GitHub to check for updates.
 
 **Your voice. Your language. Your control.**
 
-Built by **Hasan Rahat**, MR Tech BD<br>
+Built by **Hasan Rahat**, <a href="https:facebook.com/TECH.MR.BD">MR Tech BD<br></a>
 [Repository](https://github.com/plastid000/VoxType) · [Releases](https://github.com/plastid000/VoxType/releases) · [MIT License](LICENSE)
 
 </div>
