@@ -1,276 +1,234 @@
-
 <div align="center">
 
-<img src="assets/icon.png" alt="VoxType Logo" width="80" height="80" />
+<img src="assets/banner.svg" alt="VoxType: hold a hotkey, speak, release. Bangla and English voice typing for Windows." width="100%">
 
-# 🎙️ VoxType `v1.1.0`
+<br>
 
-### Offline-First & Dual-Key Hybrid Bilingual Voice Typing for Windows
+[![Release](https://img.shields.io/badge/release-v1.1.0-39FF88?style=flat-square&labelColor=0D110F)](https://github.com/plastid000/VoxType/releases)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-39FF88?style=flat-square&labelColor=0D110F)](#-start-speaking)
+[![.NET](https://img.shields.io/badge/.NET-10%20LTS-39FF88?style=flat-square&labelColor=0D110F)](https://dotnet.microsoft.com/)
+[![License](https://img.shields.io/badge/license-MIT-39FF88?style=flat-square&labelColor=0D110F)](LICENSE)
 
-**Bangla 🇧🇩 + English 🇬🇧**
+### [⬇ Download the latest release](https://github.com/plastid000/VoxType/releases/latest)
 
-[![.NET](https://img.shields.io/badge/.NET-10.0%20LTS-20A875?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-1A201D?style=for-the-badge&logo=windows&logoColor=20A875)](https://www.microsoft.com/windows)
-[![Speech Engine](https://img.shields.io/badge/Engine-Gemini%20ASR%20%2B%20Whisper.net-20A875?style=for-the-badge)](#-architecture--tech-stack)
-[![Release](https://img.shields.io/badge/Release-v1.1.0-1A201D?style=for-the-badge)](https://github.com/plastid000/VoxType/releases)
-[![License](https://img.shields.io/badge/License-MIT-20A875?style=for-the-badge)](LICENSE)
-
-**Hold a hotkey, speak naturally in English or Bangla, release — and watch crisp text appear directly at your cursor in any Windows app.**
-
-[Why VoxType](#-why-voxtype) •
-[Interface Gallery](#-interface-gallery) •
-[Shortcuts](#-default-shortcuts) •
-[Architecture](#️-architecture--tech-stack) •
-[Getting Started](#-getting-started) •
-[Roadmap](#️-roadmap)
+[Two keys](#-two-keys-two-languages) · [Signal path](#-the-signal-path) · [Tour](#-tour) · [Start](#-start-speaking) · [Privacy](#-where-your-voice-goes)
 
 </div>
 
----
+<br>
 
-## ✨ Why VoxType?
-
-Most voice-typing tools for Windows either require a paid cloud subscription, struggle heavily with Bengali conjuncts (**যুক্তবর্ণ**), or lock you inside a single browser tab.
-
-**VoxType** is built from the ground up as a lightweight, native C# / WPF desktop utility that works **system-wide** across VS Code, Notepad, Chrome, Word, Discord, or virtually any text field.
-
-### 🚀 What's New & Key Features (`v1.1.0`)
-
-- **⚡ Instant Push-to-Talk (Hold-to-Talk):**
-  Hold your hotkey to speak, release to transcribe and inject. Low-level keyboard hooks prevent accidental Start Menu popups while holding `Win`.
-
-- **🌐 API-First Bilingual Engine with Automatic Local Fallback (`EN` + `BN`):**
-  - **Fast Gemini ASR Priority:** Uses `gemini-3.5-transcribe` (dedicated low-latency speech model) as primary and `gemini-3.6-flash` (`thinkingBudget: 0`) as backup when online and Hybrid Mode is active.
-  - **Dual Gemini API Key Routing:** Add **Key 1** (English / shared default) and an optional **Key 2** (dedicated Bangla quota) to double free-tier usage limits.
-  - **100% Offline Fallback:** Automatically switches to local `Whisper.net` models (`ggml-en.bin` and `ggml-bn.bin`) whenever offline, unconfigured, or on API error.
-
-- **🎛️ 8-Page "Acoustic Intelligence" Dashboard:**
-  Dedicated dark green-monochrome workspace covering:
-  - Home
-  - Voice Studio
-  - Language & AI
-  - Microphone (live 24-segment LED meter)
-  - Model Center (download, pause/resume & SHA-256 verification)
-  - Master–Detail History
-  - Settings
-  - About
-
-- **🧙 6-Step Setup Wizard & Non-Activating Floating Pill:**
-  Guided first-run setup (re-runnable from Settings) with live microphone testing and API key setup, paired with a `WS_EX_NOACTIVATE` floating capsule that never steals window focus.
-
-- **🔄 Automatic GitHub Release Updater:**
-  Checks `plastid000/VoxType` on startup and displays a themed update dialog whenever a new release is available.
-
-- **🔒 Privacy & DPAPI Key Protection:**
-  Zero telemetry, zero accounts, local SQLite history, and Windows **DPAPI** (`ProtectedData`) encryption for saved API keys.
-
----
-
-## 📸 Interface Gallery
-
-<details open>
-<summary><strong>Core Workspace & Live Audio</strong> — Home, Voice Studio, Language & AI, Microphone</summary>
+> **Your phone lets you talk instead of type. Your laptop should too.**
+>
+> VoxType is a native Windows utility that writes what you say **at your cursor, in virtually any text field**: VS Code, Word, Chrome, Notepad, Discord. No browser tab to stay in, no account, no subscription.
 
 <br>
 
-| Home Dashboard | Voice Studio |
-|:---:|:---:|
-| ![Home Dashboard](assets/screenshots/home.png) | ![Voice Studio](assets/screenshots/voice_studio.png) |
+## 🎹 Two keys, two languages
 
-| Language & AI Routing | 24-Segment Microphone Meter |
-|:---:|:---:|
-| ![Language & AI](assets/screenshots/language_ai.png) | ![Microphone](assets/screenshots/microphone.png) |
+No language menu to open. **Your right hand picks the language.**
 
-</details>
+<table>
+<tr>
+<td width="50%" align="center">
 
-<details open>
-<summary><strong>Models, History & System</strong> — Model Center, History, Settings, About</summary>
+### English
+
+<kbd>Win</kbd> + <kbd>Right Ctrl</kbd>
+
+*"Schedule the review for Thursday."*
+
+</td>
+<td width="50%" align="center">
+
+### বাংলা
+
+<kbd>Win</kbd> + <kbd>Right Alt</kbd>
+
+*"বৃহস্পতিবার রিভিউটা রাখুন।"*
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+**Hold** to talk &nbsp;→&nbsp; **Speak** naturally &nbsp;→&nbsp; **Release** to type
+
+</div>
+
+Holding <kbd>Win</kbd> won't pop open the Start Menu; a low-level keyboard hook takes care of that.
 
 <br>
 
-| Model Center | Master–Detail History |
-|:---:|:---:|
-| ![Model Center](assets/screenshots/language%20model%20center.png) | ![History](assets/screenshots/history.png) |
+## 📡 The signal path
 
-| Settings | About & Auto-Updater |
-|:---:|:---:|
-| ![Settings](assets/screenshots/settings.png) | ![About](assets/screenshots/about.png) |
+**Online when it can be. Offline when it has to be.** In Hybrid Mode, VoxType tries Gemini first and falls back to a local Whisper model if you're offline, have no API key, or the request fails.
 
+```mermaid
+flowchart LR
+    A([🎙️ Your voice]) --> B[16 kHz capture<br>+ normalization]
+    B --> C{Hybrid Mode on<br>and API reachable?}
+    C -- yes --> D[☁️ Gemini]
+    C -- no --> E[💻 Local Whisper]
+    D -. on error .-> E
+    D --> F([⌨️ Text at your cursor])
+    E --> F
+
+    classDef key fill:#39FF88,stroke:#39FF88,color:#06291A
+    classDef box fill:#161B19,stroke:#39FF88,color:#E8ECEA
+    class A,F key
+    class B,C,D,E box
+```
+
+| | ☁️ Online | 💻 Offline |
+|:--|:--|:--|
+| **Engine** | `gemini-3.5-transcribe`, backed up by `gemini-3.6-flash` | Whisper.net (whisper.cpp) |
+| **English** | API Key 1 | `ggml-en.bin` |
+| **Bangla** | API Key 2, then Key 1 | `ggml-bn.bin` |
+| **Needs** | Internet + your own Gemini key | A one-time model download |
+
+<br>
+
+## 🧭 What's inside
+
+| | |
+|:--|:--|
+| **💊 Floating pill** | A small status capsule that never steals focus from the app you're typing in |
+| **🧙 Setup wizard** | Six guided steps with a live mic test and API key setup |
+| **📦 Model Center** | Download, pause, resume, and SHA-256 verify offline models |
+| **🎚️ Mic meter** | Live 24-segment level display |
+| **🗂️ History** | Searchable master-detail view, stored locally in SQLite |
+| **🔄 Updater** | Checks GitHub Releases at startup and tells you when there's a new version |
+
+<br>
+
+## 🖼 Tour
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/home.png" alt="Home dashboard"><br><sub><b>Home</b>: your workspace at a glance</sub></td>
+<td width="50%"><img src="assets/screenshots/voice_studio.png" alt="Voice Studio"><br><sub><b>Voice Studio</b></sub></td>
+</tr>
+<tr>
+<td><img src="assets/screenshots/language_ai.png" alt="Language and AI settings"><br><sub><b>Language & AI</b>: keys and routing</sub></td>
+<td><img src="assets/screenshots/microphone.png" alt="Microphone meter"><br><sub><b>Microphone</b>: check your input level</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screens</b>: Model Center, History, Settings, About</summary>
+<br>
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/language%20model%20center.png" alt="Model Center"><br><sub><b>Model Center</b></sub></td>
+<td width="50%"><img src="assets/screenshots/history.png" alt="Dictation history"><br><sub><b>History</b></sub></td>
+</tr>
+<tr>
+<td><img src="assets/screenshots/settings.png" alt="Settings"><br><sub><b>Settings</b></sub></td>
+<td><img src="assets/screenshots/about.png" alt="About and updates"><br><sub><b>About</b></sub></td>
+</tr>
+</table>
 </details>
 
----
+<br>
 
-## ⌨️ Default Shortcuts
+## 🚀 Start speaking
 
-| Action | Shortcut (Hold & Release) | Execution Pipeline |
-|:---|:---:|:---|
-| **Bangla / Banglish (`BN`)** | `Win` + `Right Alt` | Gemini Hybrid (Key 2 → Key 1) ➜ Offline `ggml-bn.bin` fallback |
-| **English Dictation (`EN`)** | `Win` + `Right Ctrl` | Gemini Hybrid (Key 1) ➜ Offline `ggml-en.bin` fallback |
+### Just want to use it?
 
-> **Note:** Powered by a low-level Windows keyboard hook (`WH_KEYBOARD_LL`) with Start Menu suppression, so holding `Win` never triggers the Start Menu.
+1. Download the latest build from **[Releases](https://github.com/plastid000/VoxType/releases/latest)**. Standalone builds are self-contained, so you don't need to install .NET.
+2. Follow the setup wizard.
+3. Click into any text field, hold <kbd>Win</kbd> + <kbd>Right Ctrl</kbd>, and talk.
 
----
+### Offline models
 
-## 🛠️ Architecture & Tech Stack
-
-### Speech Processing Pipeline
-
-```text
- [Win + RCtrl / RAlt]
-          │
-          ▼
-  NAudio (16 kHz Mono PCM
-     + Peak Normalization)
-          │
-          ▼
-  ┌─────────────────────────────┐
-  │       Hybrid Mode ON        │
-  │                             │
-  │ Key 1 → English             │
-  │ Key 2 → Bangla              │
-  └──────────────┬──────────────┘
-                 │
-                 ▼
-       Gemini API (Online)
-       ┌─────────────────────┐
-       │ gemini-3.5-transcribe│
-       │ gemini-3.6-flash     │
-       └──────────┬──────────┘
-                  │
-          API Unavailable /
-          Hybrid Mode OFF
-                  │
-                  ▼
-          Local Whisper.net
-          ┌─────────────────┐
-          │ ggml-en.bin     │
-          │ ggml-bn.bin     │
-          └────────┬────────┘
-                   │
-                   ▼
-          Win32 SendInput
-                   │
-                   ▼
-           SQLite History
-```
-
-### Technology Stack
-
-| Layer | Technology |
-|:---|:---|
-| **Framework & UI** | C# / .NET 10 LTS, WPF (XAML — Acoustic Intelligence Theme) |
-| **Audio Capture** | NAudio (16 kHz Mono PCM + Peak Normalization + Live Level Events) |
-| **Online Hybrid ASR** | Google Gemini REST API (`gemini-3.5-transcribe` & `gemini-3.6-flash`) |
-| **Offline Speech Engine** | Whisper.net (whisper.cpp native bindings) |
-| **Credential Security** | Windows DPAPI (`ProtectedData` — CurrentUser scope) |
-| **Windows Integration** | Win32 `WH_KEYBOARD_LL` Hook, `SendInput` API & Registry Startup |
-| **Local Storage & Updates** | JSON Settings, Microsoft.Data.Sqlite History & GitHub Releases API |
-
----
-
-## 📦 Getting Started
-
-### Prerequisites
-
-- Windows 10 or Windows 11 (64-bit).
-- .NET 10 SDK (only required if building from source; standalone `.exe` releases are self-contained).
-
-### 1. Clone the Repository
-
-```powershell
-git clone https://github.com/plastid000/VoxType.git
-cd VoxType
-```
-
-### 2. Offline Speech Models
-
-Model binaries are excluded from Git to keep the repository lightweight.
-
-You can download and verify them directly inside the app's **Model Center**, or place them manually inside `models_bin/`:
+Get them from **Model Center** inside the app, or place them manually:
 
 ```text
 VoxType/
 └── models_bin/
-    ├── ggml-en.bin   # English offline model (Whisper Medium EN Q5_0)
-    └── ggml-bn.bin   # Bangla offline fallback model (BengaliAI / Whisper)
+    ├── ggml-en.bin   # English: Whisper Medium EN, Q5_0
+    └── ggml-bn.bin   # Bangla: BengaliAI / Whisper
 ```
 
-### 3. (Optional) Configure Dual Gemini API Keys
+### Gemini API keys (optional)
 
-Open **Language & AI** (or the Setup Wizard) to save:
+Add them under **Language & AI** or in the setup wizard. They're encrypted on your PC with Windows DPAPI.
 
-- **Primary Key 1:** English / Shared.
-- **Secondary Key 2:** Dedicated Bangla quota (optional).
+- **Key 1**: English, and the shared default
+- **Key 2**: optional, used for Bangla. Gemini limits are applied per Google Cloud project, so a second key adds quota only if it comes from a different project.
 
-Keys are encrypted locally using Windows DPAPI.
-
-Alternatively, set an environment variable:
+<details>
+<summary>Use an environment variable instead</summary>
+<br>
 
 ```powershell
-[Environment]::SetEnvironmentVariable(
-    "GEMINI_API_KEY",
-    "YOUR_GEMINI_API_KEY",
-    "User"
-)
+[Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY", "User")
 ```
 
-### 4. Build & Run
+Environment variables are stored as plain text. Use the in-app fields if you want the key encrypted.
+
+</details>
+
+<details>
+<summary><b>Build from source</b> (requires the .NET 10 SDK)</summary>
+<br>
 
 ```powershell
+git clone https://github.com/plastid000/VoxType.git
+cd VoxType
 dotnet build
 dotnet run
 ```
 
-### 5. Publish Standalone Release `.exe`
+Publish a standalone `.exe`:
 
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -o ".\publish"
 ```
 
-To build the Windows installer (`VoxTypeSetup.exe`), compile `installer/VoxType.iss` using **Inno Setup**.
+To build the installer (`VoxTypeSetup.exe`), compile `installer/VoxType.iss` with **Inno Setup**.
 
----
+</details>
 
-## 🗺️ Roadmap
+<br>
 
-- [x] Low-level Push-to-Talk global hotkeys (`Win + RCtrl` / `Win + RAlt`)
-- [x] Offline English & Bangla dictation (Whisper.net + Peak Audio Normalization)
-- [x] API-first Hybrid mode (`gemini-3.5-transcribe` + `gemini-3.6-flash`) with Dual API Key routing & automatic offline fallback
-- [x] Non-activating Floating Voice Pill (`WS_EX_NOACTIVATE`) & System Tray mode
-- [x] 8-Page Acoustic Intelligence Dashboard (Home, Voice Studio, Language & AI, Microphone, Model Center, History, Settings, About)
-- [x] In-app model downloader (pause/resume + SHA-256 verify) & 24-segment microphone meter
-- [x] 6-Step Setup Wizard & automatic GitHub Releases update checker
-- [x] Windows Installer (`installer/VoxType.iss`) & GitHub Actions CI/CD release pipeline
+## 🔐 Where your voice goes
 
----
+| Situation | What happens |
+|:--|:--|
+| **Offline, or Hybrid Mode off** | Audio is transcribed on your PC and isn't sent anywhere |
+| **Hybrid Mode on and online** | Audio is sent to Google's Gemini API under your own key, subject to Google's terms |
+| **Dictation history** | Kept locally in SQLite; you can disable or clear it |
+| **API keys saved in the app** | Encrypted with Windows DPAPI for your user account |
+| **Telemetry and accounts** | None |
 
-## 🔐 Privacy & Security
+VoxType also contacts GitHub to check for updates.
 
-### Offline Capable
-Both English and Bangla work completely offline using local models inside `models_bin/`.
+<br>
 
-### Encrypted API Keys
-Keys entered in the dashboard or wizard are encrypted via Windows DPAPI (`ProtectedData`) and never committed to source control.
+## 🛠 Built with
 
-### Local History Control
-Dictation history is stored locally in SQLite and can be disabled or cleared anytime from Settings or History.
+| Layer | Technology |
+|:--|:--|
+| UI | C# / .NET 10 LTS, WPF |
+| Audio | NAudio, 16 kHz mono PCM with peak normalization |
+| Speech | Gemini REST API, Whisper.net |
+| Windows | `WH_KEYBOARD_LL` hook, `SendInput`, DPAPI, registry startup |
+| Data | JSON settings, Microsoft.Data.Sqlite |
+| Delivery | Inno Setup, GitHub Actions, GitHub Releases |
 
----
-
-## 👨‍💻 Author & License
-
-**Built with ❤️ by Hasan Rahat — MR Tech BD**
-
-[GitHub Repository](https://github.com/plastid000/VoxType) · [Releases](https://github.com/plastid000/VoxType/releases)
-
-This project is open-source and licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+<br>
 
 ---
 
 <div align="center">
 
-**🎙️ VoxType — Your Voice. Your Language. Your Control.**
+<img src="assets/icon.png" alt="VoxType icon" width="64">
 
-*Made with ❤️ for seamless bilingual voice typing.*
+**Your voice. Your language. Your control.**
+
+Built by **Hasan Rahat**, MR Tech BD<br>
+[Repository](https://github.com/plastid000/VoxType) · [Releases](https://github.com/plastid000/VoxType/releases) · [MIT License](LICENSE)
 
 </div>
