@@ -224,7 +224,7 @@ VoxType also contacts GitHub to check for updates.
 
 <div align="center">
 
-<img src="assets/logo/app-icon/icon-512.png" alt="VoxType icon" width="64">
+<img src="assets/logo/png/voxtype-logo-dark-bg.png" alt="VoxType icon" width="50%">
 
 **Your voice. Your language. Your control.**
 
