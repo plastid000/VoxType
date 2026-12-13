@@ -66,7 +66,7 @@ Most voice-typing tools for Windows either require a paid cloud subscription, st
 ### 1. Clone the Repository
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/VoxType.git
+git clone https://github.com/plastid000/VoxType.git
 cd VoxType
 ```
 
