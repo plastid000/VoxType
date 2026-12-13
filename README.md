@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="VoxType: hold a hotkey, speak, release. Bangla and English voice typing for Windows." width="100%">
+<img src="assets/logo/png/voxtype-logo-dark-bg.png" alt="VoxType: hold a hotkey, speak, release. Bangla and English voice typing for Windows." width="100%">
 
 <br>
 
@@ -224,7 +224,7 @@ VoxType also contacts GitHub to check for updates.
 
 <div align="center">
 
-<img src="assets/icon.png" alt="VoxType icon" width="64">
+<img src="assets/app-icon/icon-512.png" alt="VoxType icon" width="64">
 
 **Your voice. Your language. Your control.**
 
